@@ -1,0 +1,15 @@
+services:
+  da3:
+    build: .
+    env_file: .env
+    volumes:
+      - ${HF_CACHE:-~/.cache/huggingface}:/root/.cache/huggingface
+      - ${INPUT_DIR}:/data/input
+      - ${OUTPUT_DIR}:/data/output
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

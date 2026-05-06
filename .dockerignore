@@ -1,0 +1,7 @@
+assets/
+workspace/
+notebooks/
+.git/
+**/__pycache__/
+*.pyc
+.env
