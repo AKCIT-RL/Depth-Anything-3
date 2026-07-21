@@ -38,22 +38,32 @@ class InputHandler:
         return path
 
     @staticmethod
-    def handle_export_dir(export_dir: str, auto_cleanup: bool = False) -> str:
+    def _clear_dir(export_dir: str) -> None:
+        """Clear directory contents without removing the directory itself (safe for bind mounts)."""
+        import shutil
+
+        for item in os.listdir(export_dir):
+            item_path = os.path.join(export_dir, item)
+            if os.path.isdir(item_path):
+                shutil.rmtree(item_path)
+            else:
+                os.remove(item_path)
+
+    @staticmethod
+    def handle_export_dir(
+        export_dir: str, auto_cleanup: bool = False, no_cleanup: bool = False
+    ) -> str:
         """Handle export directory"""
         if os.path.exists(export_dir):
-            if auto_cleanup:
+            if no_cleanup:
+                pass  # append into existing dir without touching it
+            elif auto_cleanup:
                 typer.echo(f"Auto-cleaning existing export directory: {export_dir}")
-                import shutil
-
-                shutil.rmtree(export_dir)
-                os.makedirs(export_dir, exist_ok=True)
+                InputHandler._clear_dir(export_dir)
             else:
                 typer.echo(f"Export directory '{export_dir}' already exists.")
                 if typer.confirm("Do you want to clean it and continue?"):
-                    import shutil
-
-                    shutil.rmtree(export_dir)
-                    os.makedirs(export_dir, exist_ok=True)
+                    InputHandler._clear_dir(export_dir)
                     typer.echo(f"Cleaned export directory: {export_dir}")
                 else:
                     typer.echo("Operation cancelled.")

@@ -5,3 +5,5 @@ notebooks/
 **/__pycache__/
 *.pyc
 .env
+da3_streaming/weights/
+da3_streaming/loop_utils/salad/

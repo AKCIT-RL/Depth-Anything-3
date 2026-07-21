@@ -36,3 +36,7 @@ temp*.png
 
 # Docker local config
 .env
+
+# Model weights and reference papers — large binaries, not versioned
+da3_streaming/weights/
+*.pdf

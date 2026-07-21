@@ -135,6 +135,7 @@ class DA3_Streaming:
 
         self.chunk_size = self.config["Model"]["chunk_size"]
         self.overlap = self.config["Model"]["overlap"]
+        self.process_res = self.config["Model"].get("process_res", 504)
         self.overlap_s = 0
         self.overlap_e = self.overlap - self.overlap_s
         self.conf_threshold = 1.5
@@ -270,7 +271,7 @@ class DA3_Streaming:
                 images = chunk_image_paths
                 # images: ['xxx.png', 'xxx.png', ...]
 
-                predictions = self.model.inference(images, ref_view_strategy=ref_view_strategy)
+                predictions = self.model.inference(images, ref_view_strategy=ref_view_strategy, process_res=self.process_res)
 
                 predictions.depth = np.squeeze(predictions.depth)
                 predictions.conf -= 1.0
@@ -889,6 +890,18 @@ if __name__ == "__main__":
         help="Image path",
     )
     parser.add_argument("--output_dir", type=str, required=False, default=None, help="Output path")
+    parser.add_argument(
+        "--post_export",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Run post-streaming export (GLB, depth_vis, USD) after processing",
+    )
+    parser.add_argument(
+        "--post_export_max_frames",
+        type=int,
+        default=50,
+        help="Max frames to sample for GLB / depth_vis post-export",
+    )
     args = parser.parse_args()
 
     config = load_config(args.config)
@@ -924,4 +937,13 @@ if __name__ == "__main__":
     print("Saving all the point clouds")
     merge_ply_files(input_dir, all_ply_path)
     print("DA3-Streaming done.")
+
+    if args.post_export:
+        try:
+            from post_export import run_post_export
+
+            run_post_export(save_dir, max_frames=args.post_export_max_frames)
+        except Exception as e:
+            print(f"[post_export] Warning: post-export step failed: {e}")
+
     sys.exit()

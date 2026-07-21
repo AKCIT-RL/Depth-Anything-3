@@ -6,6 +6,9 @@ services:
       - ${HF_CACHE:-~/.cache/huggingface}:/root/.cache/huggingface
       - ${INPUT_DIR}:/data/input
       - ${OUTPUT_DIR}:/data/output
+      - /mnt/WindowsHD/sharedmemory/dvc_cache:/mnt/WindowsHD/sharedmemory/dvc_cache:ro
+      - ./src:/app/src
+      - ./da3_streaming:/app/da3_streaming
     deploy:
       resources:
         reservations:

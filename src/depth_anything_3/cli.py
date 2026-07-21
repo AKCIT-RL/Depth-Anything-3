@@ -132,6 +132,9 @@ def auto(
     auto_cleanup: bool = typer.Option(
         False, help="Automatically clean export directory if it exists (no prompt)"
     ),
+    no_cleanup: bool = typer.Option(
+        False, help="Skip cleanup check and append into existing export directory"
+    ),
     # Video-specific options
     fps: float = typer.Option(1.0, help="[Video] Sampling FPS for frame extraction"),
     # COLMAP-specific options
@@ -148,6 +151,10 @@ def auto(
     ref_view_strategy: str = typer.Option(
         "saddle_balanced",
         help="Reference view selection strategy: empty, first, middle, saddle_balanced, saddle_sim_range",
+    ),
+    # GS export options
+    infer_gs: bool = typer.Option(
+        False, help="[GS] Enable Gaussian Splatting branch (required for gs_video/gs_ply exports)"
     ),
     # GLB export options
     conf_thresh_percentile: float = typer.Option(
@@ -201,7 +208,7 @@ def auto(
         image_files = ImageHandler.process(input_path)
 
         # Handle export directory
-        export_dir = InputHandler.handle_export_dir(export_dir, auto_cleanup)
+        export_dir = InputHandler.handle_export_dir(export_dir, auto_cleanup, no_cleanup)
 
         # Run inference
         run_inference(
@@ -214,6 +221,7 @@ def auto(
             process_res=process_res,
             process_res_method=process_res_method,
             export_feat_layers=export_feat_layers,
+            infer_gs=infer_gs,
             use_ray_pose=use_ray_pose,
             ref_view_strategy=ref_view_strategy,
             conf_thresh_percentile=conf_thresh_percentile,
@@ -228,7 +236,7 @@ def auto(
         image_files = ImagesHandler.process(input_path, "png,jpg,jpeg")
 
         # Handle export directory
-        export_dir = InputHandler.handle_export_dir(export_dir, auto_cleanup)
+        export_dir = InputHandler.handle_export_dir(export_dir, auto_cleanup, no_cleanup)
 
         # Run inference
         run_inference(
@@ -241,6 +249,7 @@ def auto(
             process_res=process_res,
             process_res_method=process_res_method,
             export_feat_layers=export_feat_layers,
+            infer_gs=infer_gs,
             use_ray_pose=use_ray_pose,
             ref_view_strategy=ref_view_strategy,
             conf_thresh_percentile=conf_thresh_percentile,
@@ -252,7 +261,7 @@ def auto(
     elif input_type == "video":
         typer.echo(f"Processing video with FPS={fps}...")
         # Handle export directory
-        export_dir = InputHandler.handle_export_dir(export_dir, auto_cleanup)
+        export_dir = InputHandler.handle_export_dir(export_dir, auto_cleanup, no_cleanup)
 
         # Process input
         image_files = VideoHandler.process(input_path, export_dir, fps)
@@ -268,6 +277,7 @@ def auto(
             process_res=process_res,
             process_res_method=process_res_method,
             export_feat_layers=export_feat_layers,
+            infer_gs=infer_gs,
             use_ray_pose=use_ray_pose,
             ref_view_strategy=ref_view_strategy,
             conf_thresh_percentile=conf_thresh_percentile,
@@ -284,7 +294,7 @@ def auto(
         image_files, extrinsics, intrinsics = ColmapHandler.process(input_path, sparse_subdir)
 
         # Handle export directory
-        export_dir = InputHandler.handle_export_dir(export_dir, auto_cleanup)
+        export_dir = InputHandler.handle_export_dir(export_dir, auto_cleanup, no_cleanup)
 
         # Run inference
         run_inference(
@@ -300,6 +310,7 @@ def auto(
             extrinsics=extrinsics,
             intrinsics=intrinsics,
             align_to_input_ext_scale=align_to_input_ext_scale,
+            infer_gs=infer_gs,
             use_ray_pose=use_ray_pose,
             ref_view_strategy=ref_view_strategy,
             conf_thresh_percentile=conf_thresh_percentile,
@@ -334,6 +345,9 @@ def image(
     auto_cleanup: bool = typer.Option(
         False, help="Automatically clean export directory if it exists (no prompt)"
     ),
+    no_cleanup: bool = typer.Option(
+        False, help="Skip cleanup check and append into existing export directory"
+    ),
     # Pose estimation options
     use_ray_pose: bool = typer.Option(
         False, help="Use ray-based pose estimation instead of camera decoder"
@@ -341,6 +355,10 @@ def image(
     ref_view_strategy: str = typer.Option(
         "saddle_balanced",
         help="Reference view selection strategy: empty, first, middle, saddle_balanced, saddle_sim_range",
+    ),
+    # GS export options
+    infer_gs: bool = typer.Option(
+        False, help="[GS] Enable Gaussian Splatting branch (required for gs_video/gs_ply exports)"
     ),
     # GLB export options
     conf_thresh_percentile: float = typer.Option(
@@ -360,7 +378,7 @@ def image(
     image_files = ImageHandler.process(image_path)
 
     # Handle export directory
-    export_dir = InputHandler.handle_export_dir(export_dir, auto_cleanup)
+    export_dir = InputHandler.handle_export_dir(export_dir, auto_cleanup, no_cleanup)
 
     # Parse export_feat parameter
     export_feat_layers = parse_export_feat(export_feat)
@@ -379,8 +397,9 @@ def image(
         process_res=process_res,
         process_res_method=process_res_method,
         export_feat_layers=export_feat_layers,
+        infer_gs=infer_gs,
         use_ray_pose=use_ray_pose,
-        reference_view_strategy=reference_view_strategy,
+        ref_view_strategy=ref_view_strategy,
         conf_thresh_percentile=conf_thresh_percentile,
         num_max_points=num_max_points,
         show_cameras=show_cameras,
@@ -413,6 +432,9 @@ def images(
     auto_cleanup: bool = typer.Option(
         False, help="Automatically clean export directory if it exists (no prompt)"
     ),
+    no_cleanup: bool = typer.Option(
+        False, help="Skip cleanup check and append into existing export directory"
+    ),
     # Pose estimation options
     use_ray_pose: bool = typer.Option(
         False, help="Use ray-based pose estimation instead of camera decoder"
@@ -420,6 +442,10 @@ def images(
     ref_view_strategy: str = typer.Option(
         "saddle_balanced",
         help="Reference view selection strategy: empty, first, middle, saddle_balanced, saddle_sim_range",
+    ),
+    # GS export options
+    infer_gs: bool = typer.Option(
+        False, help="[GS] Enable Gaussian Splatting branch (required for gs_video/gs_ply exports)"
     ),
     # GLB export options
     conf_thresh_percentile: float = typer.Option(
@@ -439,7 +465,7 @@ def images(
     image_files = ImagesHandler.process(images_dir, image_extensions)
 
     # Handle export directory
-    export_dir = InputHandler.handle_export_dir(export_dir, auto_cleanup)
+    export_dir = InputHandler.handle_export_dir(export_dir, auto_cleanup, no_cleanup)
 
     # Parse export_feat parameter
     export_feat_layers = parse_export_feat(export_feat)
@@ -458,8 +484,9 @@ def images(
         process_res=process_res,
         process_res_method=process_res_method,
         export_feat_layers=export_feat_layers,
+        infer_gs=infer_gs,
         use_ray_pose=use_ray_pose,
-        reference_view_strategy=reference_view_strategy,
+        ref_view_strategy=ref_view_strategy,
         conf_thresh_percentile=conf_thresh_percentile,
         num_max_points=num_max_points,
         show_cameras=show_cameras,
@@ -497,6 +524,9 @@ def colmap(
     auto_cleanup: bool = typer.Option(
         False, help="Automatically clean export directory if it exists (no prompt)"
     ),
+    no_cleanup: bool = typer.Option(
+        False, help="Skip cleanup check and append into existing export directory"
+    ),
     # Pose estimation options
     use_ray_pose: bool = typer.Option(
         False, help="Use ray-based pose estimation instead of camera decoder"
@@ -504,6 +534,10 @@ def colmap(
     ref_view_strategy: str = typer.Option(
         "saddle_balanced",
         help="Reference view selection strategy: empty, first, middle, saddle_balanced, saddle_sim_range",
+    ),
+    # GS export options
+    infer_gs: bool = typer.Option(
+        False, help="[GS] Enable Gaussian Splatting branch (required for gs_video/gs_ply exports)"
     ),
     # GLB export options
     conf_thresh_percentile: float = typer.Option(
@@ -523,7 +557,7 @@ def colmap(
     image_files, extrinsics, intrinsics = ColmapHandler.process(colmap_dir, sparse_subdir)
 
     # Handle export directory
-    export_dir = InputHandler.handle_export_dir(export_dir, auto_cleanup)
+    export_dir = InputHandler.handle_export_dir(export_dir, auto_cleanup, no_cleanup)
 
     # Parse export_feat parameter
     export_feat_layers = parse_export_feat(export_feat)
@@ -545,8 +579,9 @@ def colmap(
         extrinsics=extrinsics,
         intrinsics=intrinsics,
         align_to_input_ext_scale=align_to_input_ext_scale,
+        infer_gs=infer_gs,
         use_ray_pose=use_ray_pose,
-        reference_view_strategy=reference_view_strategy,
+        ref_view_strategy=ref_view_strategy,
         conf_thresh_percentile=conf_thresh_percentile,
         num_max_points=num_max_points,
         show_cameras=show_cameras,
@@ -577,6 +612,9 @@ def video(
     auto_cleanup: bool = typer.Option(
         False, help="Automatically clean export directory if it exists (no prompt)"
     ),
+    no_cleanup: bool = typer.Option(
+        False, help="Skip cleanup check and append into existing export directory"
+    ),
     # Pose estimation options
     use_ray_pose: bool = typer.Option(
         False, help="Use ray-based pose estimation instead of camera decoder"
@@ -584,6 +622,10 @@ def video(
     ref_view_strategy: str = typer.Option(
         "saddle_balanced",
         help="Reference view selection strategy: empty, first, middle, saddle_balanced, saddle_sim_range",
+    ),
+    # GS export options
+    infer_gs: bool = typer.Option(
+        False, help="[GS] Enable Gaussian Splatting branch (required for gs_video/gs_ply exports)"
     ),
     # GLB export options
     conf_thresh_percentile: float = typer.Option(
@@ -600,7 +642,7 @@ def video(
 ):
     """Run depth estimation on video by extracting frames and processing them."""
     # Handle export directory
-    export_dir = InputHandler.handle_export_dir(export_dir, auto_cleanup)
+    export_dir = InputHandler.handle_export_dir(export_dir, auto_cleanup, no_cleanup)
 
     # Process input
     image_files = VideoHandler.process(video_path, export_dir, fps)
@@ -622,8 +664,9 @@ def video(
         process_res=process_res,
         process_res_method=process_res_method,
         export_feat_layers=export_feat_layers,
+        infer_gs=infer_gs,
         use_ray_pose=use_ray_pose,
-        reference_view_strategy=reference_view_strategy,
+        ref_view_strategy=ref_view_strategy,
         conf_thresh_percentile=conf_thresh_percentile,
         num_max_points=num_max_points,
         show_cameras=show_cameras,
